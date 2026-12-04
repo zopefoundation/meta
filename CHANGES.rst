@@ -7,6 +7,9 @@ Change log
 - Fix ``bin/setup-to-pyproject`` dropping keyword arguments like
   ``extras_require`` when their value is a ``dict()`` call.
 
+- Fix ``bin/setup-to-pyproject`` breaking on list additions like
+  ``MRU_REQUIRES + TEST_REQUIRES`` in ``extras_require``.
+
 - Update ``pypi-publish`` action to 1.14.3, to fix the certificates security issue.
 
 - Fix ``bin/update-python-support`` not adding support for the newest Python

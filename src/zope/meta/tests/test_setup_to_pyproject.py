@@ -12,6 +12,8 @@
 ##############################################################################
 
 import ast
+import contextlib
+import io
 import textwrap
 import unittest
 
@@ -63,3 +65,29 @@ class TestSetupToPyproject(unittest.TestCase):
             tree.body[0].value, {'TESTS_REQUIRE': ['zope.testrunner']})
         self.assertEqual(
             {'extras_require': {'test': ['zope.testrunner']}}, setup_kwargs)
+
+    def test_setup_to_pyproject__parse_setup_function__4(self):
+        """It resolves list additions of variables and literals."""
+        tree = ast.parse(
+            "setup(extras_require=dict("
+            "test=MRU_REQUIRES + TESTS_REQUIRE, docs=['Sphinx'] + DOCS))")
+        setup_kwargs = parse_setup_function(
+            tree.body[0].value, {
+                'MRU_REQUIRES': ['BTrees'],
+                'TESTS_REQUIRE': ['zope.testrunner'],
+                'DOCS': ['furo']})
+        self.assertEqual(
+            {'extras_require': {
+                'test': ['BTrees', 'zope.testrunner'],
+                'docs': ['Sphinx', 'furo']}},
+            setup_kwargs)
+
+    def test_setup_to_pyproject__parse_setup_function__5(self):
+        """It exits if a list addition cannot be resolved."""
+        tree = ast.parse(
+            "setup(extras_require=dict(test=UNKNOWN + ['zope.testrunner']))")
+        stdout = io.StringIO()
+        with self.assertRaises(SystemExit), \
+                contextlib.redirect_stdout(stdout):
+            parse_setup_function(tree.body[0].value)
+        self.assertIn('Cannot convert list addition', stdout.getvalue())

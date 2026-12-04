@@ -55,6 +55,29 @@ def is_dict_call(ast_node):
     )
 
 
+def resolve_list_addition(ast_node, assigned_names):
+    """ Resolve a list addition like ``['Sphinx'] + TESTS_REQUIRE``.
+
+    Returns ``None`` if the node cannot be resolved to a list.
+    """
+    if isinstance(ast_node, ast.BinOp) and isinstance(ast_node.op, ast.Add):
+        left = resolve_list_addition(ast_node.left, assigned_names)
+        right = resolve_list_addition(ast_node.right, assigned_names)
+        if left is None or right is None:
+            return None
+        return left + right
+    if isinstance(ast_node, ast.Name):
+        value = assigned_names.get(ast_node.id)
+    else:
+        try:
+            value = ast.literal_eval(ast_node)
+        except ValueError:
+            return None
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return None
+
+
 def parse_setup_function(ast_node, assigned_names=None):
     """ Parse values out of the setup call ast definition """
     setup_kwargs = {}
@@ -82,8 +105,12 @@ def parse_setup_function(ast_node, assigned_names=None):
                     if isinstance(value, ast.Name):
                         gathered[key.value] = assigned_names.get(value.id, '')
                     elif isinstance(value, ast.BinOp):
-                        if isinstance(value.left, ast.List):
+                        added = resolve_list_addition(value, assigned_names)
+                        if added is not None:
                             # e. g. "['Sphinx'] + BROWSER_REQUIRES"
+                            gathered[key.value] = added
+                            continue
+                        if not isinstance(value.left, ast.Constant):
                             print('XXX Cannot convert list addition XXX')
                             print('XXX Please fix setup.py manually first XXX')
                             print('XXX list addition: '
