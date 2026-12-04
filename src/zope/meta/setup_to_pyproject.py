@@ -44,12 +44,30 @@ UNCONVERTIBLE_KEYS = (
 )
 
 
+def is_dict_call(ast_node):
+    """ Is the node a ``dict(key=value, ...)`` call? """
+    return (
+        isinstance(ast_node, ast.Call)
+        and isinstance(ast_node.func, ast.Name)
+        and ast_node.func.id == 'dict'
+        and not ast_node.args
+        and all(kw.arg is not None for kw in ast_node.keywords)
+    )
+
+
 def parse_setup_function(ast_node, assigned_names=None):
     """ Parse values out of the setup call ast definition """
     setup_kwargs = {}
     assigned_names = assigned_names or {}
 
     for kw_arg in ast_node.keywords:
+        if is_dict_call(kw_arg.value):
+            # e. g. "extras_require=dict(test=[...])": treat it like the
+            # equivalent dictionary literal.
+            kw_arg.value = ast.Dict(
+                keys=[ast.Constant(value=kw.arg)
+                      for kw in kw_arg.value.keywords],
+                values=[kw.value for kw in kw_arg.value.keywords])
         if isinstance(kw_arg.value, (ast.Constant, ast.List, ast.Tuple)):
             setup_kwargs[kw_arg.arg] = ast.literal_eval(kw_arg.value)
         elif isinstance(kw_arg.value, ast.Dict):

@@ -4,6 +4,9 @@ Change log
 2.3 (unreleased)
 ----------------
 
+- Fix ``bin/setup-to-pyproject`` dropping keyword arguments like
+  ``extras_require`` when their value is a ``dict()`` call.
+
 - Update ``pypi-publish`` action to 1.14.3, to fix the certificates security issue.
 
 - Fix ``bin/update-python-support`` not adding support for the newest Python
