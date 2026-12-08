@@ -14,10 +14,14 @@
 import ast
 import contextlib
 import io
+import os
+import pathlib
+import tempfile
 import textwrap
 import unittest
 
 from zope.meta.setup_to_pyproject import parse_setup_function
+from zope.meta.setup_to_pyproject import parse_setup_py
 
 
 def parse(source):
@@ -91,3 +95,32 @@ class TestSetupToPyproject(unittest.TestCase):
                 contextlib.redirect_stdout(stdout):
             parse_setup_function(tree.body[0].value)
         self.assertIn('Cannot convert list addition', stdout.getvalue())
+
+    def test_setup_to_pyproject__parse_setup_py__1(self):
+        """It runs setup.py in its directory to resolve variables.
+
+        This also works if the current directory is a different one.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            package = pathlib.Path(tmp) / 'package'
+            package.mkdir()
+            (package / 'README.rst').write_text('Readme')
+            (package / 'setup.py').write_text(textwrap.dedent("""
+                from setuptools import setup
+
+                with open('README.rst') as f:
+                    readme = f.read()
+
+                install_requires = ['zope.component']
+
+                setup(name='package', install_requires=install_requires)
+                """))
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                _, toml_dict = parse_setup_py(
+                    pathlib.Path('package') / 'setup.py')
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(
+            ['zope.component'], toml_dict['project']['dependencies'])

@@ -4,6 +4,9 @@ Change log
 2.3 (unreleased)
 ----------------
 
+- Fix ``bin/setup-to-pyproject`` crashing when ``setup.py`` reads files
+  relative to itself and the script is run from another directory.
+
 - Fix ``bin/setup-to-pyproject`` dropping keyword arguments like
   ``extras_require`` when their value is a ``dict()`` call.
 

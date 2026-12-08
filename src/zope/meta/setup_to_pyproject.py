@@ -324,12 +324,17 @@ def parse_setup_py(path):
     assigned_names = {}
 
     # Nasty: Import the setup module file to get at the resolved variables
-    import_spec = spec_from_file_location('setup', path)
+    import_spec = spec_from_file_location(
+        'setup', pathlib.Path(path).absolute())
     setup_module = module_from_spec(import_spec)
     try:
-        with open(os.devnull, 'w') as fp:
-            with contextlib.redirect_stderr(fp):
-                import_spec.loader.exec_module(setup_module)
+        # setup.py often reads files relative to itself (README, CHANGES), so
+        # run it from its own directory, otherwise it dies half-way and
+        # variables defined after that point are missing.
+        with open(os.devnull, 'w') as fp, \
+                contextlib.redirect_stderr(fp), \
+                change_dir(pathlib.Path(path).parent):
+            import_spec.loader.exec_module(setup_module)
     except (FileNotFoundError, SystemExit):
         pass
 
