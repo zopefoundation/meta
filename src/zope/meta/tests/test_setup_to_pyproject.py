@@ -124,3 +124,25 @@ class TestSetupToPyproject(unittest.TestCase):
                 os.chdir(cwd)
         self.assertEqual(
             ['zope.component'], toml_dict['project']['dependencies'])
+
+    def test_setup_to_pyproject__parse_setup_py__2(self):
+        """It converts requirements given as string to lists."""
+        with tempfile.TemporaryDirectory() as tmp:
+            setup_py = pathlib.Path(tmp) / 'setup.py'
+            setup_py.write_text(textwrap.dedent("""
+                from setuptools import setup
+
+                setup(
+                    name='package',
+                    install_requires='zope.component',
+                    extras_require={
+                        'test': ['zope.testrunner'],
+                        'testing': 'zope.app.wsgi',
+                    })
+                """))
+            _, toml_dict = parse_setup_py(setup_py)
+        self.assertEqual(
+            ['zope.component'], toml_dict['project']['dependencies'])
+        self.assertEqual(
+            {'test': ['zope.testrunner'], 'testing': ['zope.app.wsgi']},
+            toml_dict['project']['optional-dependencies'])
