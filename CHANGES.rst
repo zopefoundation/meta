@@ -4,6 +4,9 @@ Change log
 2.3 (unreleased)
 ----------------
 
+- Fix ``bin/setup-to-pyproject`` crashing when a requirement in ``setup.py``
+  is a string instead of a list.
+
 - Fix ``bin/setup-to-pyproject`` crashing when ``setup.py`` reads files
   relative to itself and the script is run from another directory.
 

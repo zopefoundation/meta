@@ -163,6 +163,17 @@ def parse_setup_function(ast_node, assigned_names=None):
     return setup_kwargs
 
 
+def requirements_as_list(requirements):
+    """Convert requirements to a list.
+
+    setuptools also accepts a string containing one requirement per line.
+    """
+    if isinstance(requirements, str):
+        return [line.strip()
+                for line in requirements.splitlines() if line.strip()]
+    return list(requirements)
+
+
 def setup_args_to_toml_dict(setup_py_path, setup_kwargs):
     """ Iterate over setup_kwargs and generate a dictionary of values suitable
     for pyproject.toml and a dictionary with unconverted arguments
@@ -285,11 +296,12 @@ def setup_args_to_toml_dict(setup_py_path, setup_kwargs):
         sys.exit(1)
     opt_deps = {}
     for e_name, e_list in extras.items():
-        opt_deps[e_name] = e_list
+        opt_deps[e_name] = requirements_as_list(e_list)
     if opt_deps:
         p_data['optional-dependencies'] = opt_deps
 
-    install_reqs = setup_kwargs.pop('install_requires', [])
+    install_reqs = requirements_as_list(
+        setup_kwargs.pop('install_requires', []))
     if install_reqs:
         for dependency in install_reqs:
             if dependency.startswith('setuptools'):
