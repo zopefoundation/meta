@@ -30,6 +30,9 @@ Change log
 - Fix the PyPy wheel builds of the ``c-code`` template for packages which do
   not build their C extension on PyPy.
 
+- Fix the Windows test jobs of the ``c-code`` template: ``unzip`` is no longer
+  available on the runners, use ``python -m zipfile`` instead.
+
 
 2.2 (2026-10-19)
 ----------------
