@@ -74,6 +74,9 @@ To run a script on all packages listed in a ``packages.txt`` file call
 
     $ bin/multi-call <name-of-the-script> <path-to-packages.txt> <path-to-clones> <arguments-for-script>
 
+``<name-of-the-script>`` can be a ``.py`` file, which gets run with the
+current Python interpreter, or any executable, e.g. ``bin/config-package``.
+
 See ``--help`` for details.
 
 The script does the following steps:
