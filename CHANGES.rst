@@ -4,6 +4,9 @@ Change log
 2.3 (unreleased)
 ----------------
 
+- Allow ``bin/multi-call`` to call any executable script, e.g.
+  ``bin/config-package``, not only ``.py`` files.
+
 - Fix ``bin/setup-to-pyproject`` crashing when a requirement in ``setup.py``
   is a string instead of a list.
 

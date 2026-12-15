@@ -27,8 +27,10 @@ def main():
         epilog='Additional optional arguments are passed'
                ' directly to the script.')
     parser.add_argument(
-        'script', type=path_factory('script', has_extension='.py'),
-        help='path to the Python script to be called')
+        'script', type=path_factory('script'),
+        help='path to the script to be called; scripts ending in .py are'
+             ' run with the current Python interpreter, other scripts have to'
+             ' be executable')
     parser.add_argument(
         'packages_txt',
         type=path_factory(
@@ -60,10 +62,8 @@ def main():
                 call('git', 'clone',
                      f'https://github.com/zopefoundation/{package}')
 
-        call_args = [
-            sys.executable,
-            args.script,
-            args.clones / package
-        ]
+        call_args = [args.script.resolve(), args.clones / package]
+        if args.script.suffix == '.py':
+            call_args.insert(0, sys.executable)
         call_args.extend(sub_args)
         call(*call_args)
